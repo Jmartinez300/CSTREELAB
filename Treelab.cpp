@@ -1,0 +1,91 @@
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <algorithm> // for max
+
+using namespace std;
+
+struct Node {
+    int data;
+    Node *left;
+    Node *right;
+    Node(int val) : data(val), left(nullptr), right(nullptr) {}
+};
+
+int treeHeight(Node *root) {
+    if (root == nullptr) return -1;
+    if (root->left == nullptr && root->right == nullptr) return 0;
+    return 1 + max(treeHeight(root->left), treeHeight(root->right));
+}
+
+Node* constructCBT(vector<int> &tree_values) {
+    if (tree_values.empty()) return nullptr;
+
+    Node *root = new Node(tree_values[0]);
+    queue<Node*> q;
+    q.push(root);
+
+    int i = 1; // start after root
+    while (!q.empty() && i < tree_values.size()) {
+        Node *current = q.front();
+        q.pop();
+
+        if (i < tree_values.size()) {
+            current->left = new Node(tree_values[i++]);
+            q.push(current->left);
+        }
+        if (i < tree_values.size()) {
+            current->right = new Node(tree_values[i++]);
+            q.push(current->right);
+        }
+    }
+    return root;
+}
+
+// Print nodes at a given level, optionally saving them
+void printLevel(Node* root, int level, vector<int>& saved) {
+    if (root == nullptr) return;
+    if (level == 0) {
+        cout << root->data << " ";
+        saved.push_back(root->data);
+    } else {
+        printLevel(root->left, level - 1, saved);
+        printLevel(root->right, level - 1, saved);
+    }
+}
+
+void printLevelOrder(Node *root, vector<int>& saved) {
+    int h = treeHeight(root);
+    for (int i = 0; i <= h; i++) {
+        printLevel(root, i, saved);
+        cout << endl;
+    }
+}
+
+Node* constructBST(Node *root, int value) {
+    if (root == nullptr) return new Node(value);
+    if (value < root->data)
+        root->left = constructBST(root->left, value);
+    else
+        root->right = constructBST(root->right, value);
+    return root;
+}
+
+int main() {
+    vector<int> tree_values = {10, 15, 20, 3, 5, 30, 17};
+    Node *root = constructCBT(tree_values);
+    if (root == nullptr) cout << "null ";
+
+    vector<int> savedCBT;
+    cout << "CBT Levels:\n";
+    printLevelOrder(root, savedCBT);
+
+    vector<int> tree_values2 = {4, 2, 1, 3, 6, 5, 7, 8};
+    root = nullptr;
+    for (auto element : tree_values2)
+        root = constructBST(root, element);
+
+    vector<int> savedBST;
+    cout << "\nBST Levels:\n";
+    printLevelOrder(root, savedBST);
+}
